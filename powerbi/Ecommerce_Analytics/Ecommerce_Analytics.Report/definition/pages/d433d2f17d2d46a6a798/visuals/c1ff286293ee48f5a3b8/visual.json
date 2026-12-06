@@ -1,0 +1,41 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "c1ff286293ee48f5a3b8",
+  "position": {
+    "x": 640,
+    "y": 35,
+    "z": 2000,
+    "height": 125,
+    "width": 280,
+    "tabOrder": 990
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "orders_clean"
+                    }
+                  },
+                  "Property": "One-Time Customers"
+                }
+              },
+              "queryRef": "orders_clean.One-Time Customers",
+              "nativeQueryRef": "One-Time Customers"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

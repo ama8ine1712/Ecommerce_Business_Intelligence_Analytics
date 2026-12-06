@@ -1,0 +1,42 @@
+table monthly_kpis
+	lineageTag: d4b5601d-c9ad-4470-8b7a-06eb37fdf2c3
+
+	measure 'Monthly Revenue' = SUM(monthly_kpis[product_revenue])
+		formatString: "$"#,0.00
+		lineageTag: 3995a33f-ff92-42ac-8aae-7da7d8195a49
+
+	measure 'Monthly Orders' = SUM(monthly_kpis[orders])
+		formatString: #,0
+		lineageTag: a936a3b7-3595-4c4b-a1f4-9f713508f49d
+
+	column month
+		dataType: string
+		lineageTag: 5475e15f-0e6a-4f40-90b7-c38c9c30be4b
+		summarizeBy: none
+		sourceColumn: month
+
+	column orders
+		dataType: int64
+		lineageTag: 18a1c8b6-676c-42a2-b9d9-70cdc35a2743
+		summarizeBy: none
+		sourceColumn: orders
+
+	column product_revenue
+		dataType: decimal
+		lineageTag: 381b5827-435c-4225-9b34-645612c9b32d
+		summarizeBy: none
+		sourceColumn: product_revenue
+
+	partition monthly_kpis = m
+		mode: import
+		source = ```
+				    let
+				        Source = Csv.Document(File.Contents(DataFolder & "\monthly_kpis.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				        Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				        Typed = Table.TransformColumnTypes(Headers, {{"month", type text},
+				                {"orders", Int64.Type},
+				                {"product_revenue", Currency.Type}}, "en-US")
+				    in
+				        Typed
+				```
+

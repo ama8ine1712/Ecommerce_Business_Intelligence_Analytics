@@ -1,0 +1,24 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+annotation PBI_QueryOrder = ["orders_clean","order_items_clean","order_reviews_clean","category_performance","customer_frequency","delivery_summary","monthly_kpis","delivery_reviews","DataFolder"]
+
+ref table orders_clean
+ref table order_items_clean
+ref table order_reviews_clean
+ref table category_performance
+ref table customer_frequency
+ref table delivery_summary
+ref table monthly_kpis
+ref table delivery_reviews
+

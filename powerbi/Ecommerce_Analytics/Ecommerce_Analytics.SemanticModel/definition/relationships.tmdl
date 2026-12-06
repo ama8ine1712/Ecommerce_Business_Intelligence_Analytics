@@ -1,0 +1,8 @@
+relationship 6cc38e7c-5f2e-473f-a2f7-faa5d2ec1191
+	fromColumn: order_items_clean.order_id
+	toColumn: orders_clean.order_id
+
+relationship 4130844b-d8c5-4c8a-9064-4db4ad8366b9
+	fromColumn: order_reviews_clean.order_id
+	toColumn: orders_clean.order_id
+

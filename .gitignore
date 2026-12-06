@@ -1,0 +1,9 @@
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+Thumbs.db
+.DS_Store
+~$*.xlsx

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "e0ca3cc560dc482b91cb",
+  "position": {
+    "x": 872,
+    "y": 35,
+    "z": 2000,
+    "height": 125,
+    "width": 380,
+    "tabOrder": 1222
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "order_reviews_clean"
+                    }
+                  },
+                  "Property": "Average Review"
+                }
+              },
+              "queryRef": "order_reviews_clean.Average Review",
+              "nativeQueryRef": "Average Review"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

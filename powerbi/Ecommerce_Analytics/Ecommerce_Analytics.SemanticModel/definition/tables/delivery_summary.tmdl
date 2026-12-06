@@ -1,0 +1,41 @@
+table delivery_summary
+	lineageTag: 2462b0aa-bf49-4ed8-8797-0b8e83e7ba22
+
+	column eligible_delivered_orders
+		dataType: int64
+		lineageTag: 01d7fe05-aad1-4053-8dc9-836b1623740a
+		summarizeBy: none
+		sourceColumn: eligible_delivered_orders
+
+	column average_delivery_days
+		dataType: double
+		lineageTag: 75badcbf-7fb7-4eb0-9aa5-1389752bde6d
+		summarizeBy: none
+		sourceColumn: average_delivery_days
+
+	column late_delivery_count
+		dataType: int64
+		lineageTag: 564702c7-2640-4774-8ddb-0a61a001d8b5
+		summarizeBy: none
+		sourceColumn: late_delivery_count
+
+	column late_delivery_pct
+		dataType: double
+		lineageTag: d7729cfb-0f0f-4cbf-ac4c-4aa6681e9272
+		summarizeBy: none
+		sourceColumn: late_delivery_pct
+
+	partition delivery_summary = m
+		mode: import
+		source = ```
+				    let
+				        Source = Csv.Document(File.Contents(DataFolder & "\delivery_summary.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				        Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				        Typed = Table.TransformColumnTypes(Headers, {{"eligible_delivered_orders", Int64.Type},
+				                {"average_delivery_days", type number},
+				                {"late_delivery_count", Int64.Type},
+				                {"late_delivery_pct", type number}}, "en-US")
+				    in
+				        Typed
+				```
+

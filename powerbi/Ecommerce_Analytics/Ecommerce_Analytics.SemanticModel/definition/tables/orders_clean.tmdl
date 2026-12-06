@@ -1,0 +1,123 @@
+table orders_clean
+	lineageTag: d58c9df0-b188-4b78-9bc2-aa40e80c54cf
+
+	measure Orders = DISTINCTCOUNT(orders_clean[order_id])
+		formatString: #,0
+		lineageTag: 68e1fefd-13ef-4a37-b869-a8b6392b79b1
+
+	measure Customers = DISTINCTCOUNT(orders_clean[customer_id])
+		formatString: #,0
+		lineageTag: 7d764f20-91b8-4701-bd3f-f80952f64f72
+
+	measure 'Average Order Value' = DIVIDE([Product Revenue], [Orders])
+		formatString: "$"#,0.00
+		lineageTag: 324775f4-2c07-4cdd-9917-59fb8d669bcc
+
+	measure 'Repeat Customers' = COUNTROWS(FILTER(VALUES(orders_clean[customer_id]), CALCULATE(DISTINCTCOUNT(orders_clean[order_id])) > 1))
+		formatString: #,0
+		lineageTag: 3e518d2d-1a57-4843-b25e-5b45fad9f590
+
+	measure 'Repeat Customer %' = DIVIDE([Repeat Customers], [Customers])
+		formatString: 0.0%
+		lineageTag: 0a26aa71-45fa-4562-aad6-fdc959e3f1db
+
+	measure 'One-Time Customers' = [Customers] - [Repeat Customers]
+		formatString: #,0
+		lineageTag: 058c0183-8bd0-4a49-bf09-5207354c9571
+
+	measure 'Average Delivery Days' = AVERAGEX(FILTER(orders_clean, orders_clean[order_status] = "delivered" && NOT(ISBLANK(orders_clean[order_delivered_customer_date])) && NOT(ISBLANK(orders_clean[order_estimated_delivery_date]))), orders_clean[delivery_days])
+		formatString: 0.0
+		lineageTag: 8ce5a546-3db7-4ec0-94b3-904bd60b9dd8
+
+	measure 'Eligible Delivered Orders' = COUNTROWS(FILTER(orders_clean, orders_clean[order_status] = "delivered" && NOT(ISBLANK(orders_clean[order_delivered_customer_date])) && NOT(ISBLANK(orders_clean[order_estimated_delivery_date]))))
+		formatString: #,0
+		lineageTag: dec8ddc7-ca40-403c-8e60-f550d46b3f9a
+
+	measure 'Late Delivered Orders' = COUNTROWS(FILTER(orders_clean, orders_clean[order_status] = "delivered" && NOT(ISBLANK(orders_clean[order_delivered_customer_date])) && NOT(ISBLANK(orders_clean[order_estimated_delivery_date])) && orders_clean[order_delivered_customer_date] > orders_clean[order_estimated_delivery_date]))
+		formatString: #,0
+		lineageTag: e84d6c55-595f-4bd9-bd23-fc5bed08a84e
+
+	measure 'Late Delivery %' = DIVIDE([Late Delivered Orders], [Eligible Delivered Orders])
+		formatString: 0.0%
+		lineageTag: 8506f81c-07a5-4543-9ddc-a63ceb931bb0
+
+	column order_id
+		dataType: string
+		lineageTag: 656fb954-83d6-4696-a4b1-bb6fa77bdd97
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column customer_id
+		dataType: string
+		lineageTag: 36136852-24a4-4254-889f-fc6d44a0e21a
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column order_purchase_timestamp
+		dataType: dateTime
+		lineageTag: 5f576ff0-7b80-4598-a85d-18db345d5b01
+		summarizeBy: none
+		sourceColumn: order_purchase_timestamp
+
+	column order_approved_at
+		dataType: dateTime
+		lineageTag: 28fb4f82-f9b1-4e99-863d-8963883253d8
+		summarizeBy: none
+		sourceColumn: order_approved_at
+
+	column order_delivered_customer_date
+		dataType: dateTime
+		lineageTag: 5d2553e8-162f-4689-a5a3-c8ea7a07655b
+		summarizeBy: none
+		sourceColumn: order_delivered_customer_date
+
+	column order_estimated_delivery_date
+		dataType: dateTime
+		lineageTag: caa4481c-f8db-440c-a59e-2feb1720b645
+		summarizeBy: none
+		sourceColumn: order_estimated_delivery_date
+
+	column order_status
+		dataType: string
+		lineageTag: de0a26e0-1170-4465-aebd-10a21a74cc19
+		summarizeBy: none
+		sourceColumn: order_status
+
+	column delivery_days
+		dataType: double
+		lineageTag: fafc2ad8-f970-4daa-8ce4-770bcaa4c26a
+		summarizeBy: none
+		sourceColumn: delivery_days
+
+	column is_late
+		dataType: double
+		lineageTag: c0659bd5-8222-4216-9da9-3dc3d8496026
+		summarizeBy: none
+		sourceColumn: is_late
+
+	column purchase_month
+		dataType: string
+		lineageTag: 8099f0b5-b35a-40ef-a009-6cafe67c98f7
+		summarizeBy: none
+		sourceColumn: purchase_month
+
+	partition orders_clean = m
+		mode: import
+		source = ```
+				    let
+				        Source = Csv.Document(File.Contents(DataFolder & "\orders_clean.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				        Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				        Typed = Table.TransformColumnTypes(Headers, {{"order_id", type text},
+				                {"customer_id", type text},
+				                {"order_purchase_timestamp", type datetime},
+				                {"order_approved_at", type datetime},
+				                {"order_delivered_customer_date", type datetime},
+				                {"order_estimated_delivery_date", type datetime},
+				                {"order_status", type text},
+				                {"delivery_days", type number},
+				                {"is_late", type number}}, "en-US"),
+				        AddedMonth = Table.AddColumn(Typed, "purchase_month", each Date.ToText(DateTime.Date([order_purchase_timestamp]), "yyyy-MM"), type text)
+				    in
+				        AddedMonth
+				```
+

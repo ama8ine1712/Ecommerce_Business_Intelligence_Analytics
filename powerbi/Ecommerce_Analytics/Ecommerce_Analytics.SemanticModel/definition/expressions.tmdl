@@ -1,0 +1,5 @@
+expression DataFolder = "C:\Users\aashi\Desktop\Ecommerce_Business_Intelligence_Analytics\powerbi\Ecommerce_Analytics\Data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 66e5ef9b-c6c9-4923-8b52-ab046b9f3ee4
+
+	annotation PBI_ResultType = Text
+

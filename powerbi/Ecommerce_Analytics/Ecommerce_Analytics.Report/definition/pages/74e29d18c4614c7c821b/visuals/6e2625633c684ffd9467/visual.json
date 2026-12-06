@@ -1,0 +1,92 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "6e2625633c684ffd9467",
+  "position": {
+    "x": 24,
+    "y": 160,
+    "z": 5000,
+    "height": 260,
+    "width": 750,
+    "tabOrder": 1624
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "monthly_kpis"
+                    }
+                  },
+                  "Property": "month"
+                }
+              },
+              "queryRef": "monthly_kpis.month",
+              "nativeQueryRef": "month",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "monthly_kpis"
+                    }
+                  },
+                  "Property": "Monthly Revenue"
+                }
+              },
+              "queryRef": "monthly_kpis.Monthly Revenue",
+              "nativeQueryRef": "Monthly Revenue"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "10b23499df043cb996bd",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "monthly_kpis"
+              }
+            },
+            "Property": "month"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "a78679ff6c7a72020b54",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "monthly_kpis"
+              }
+            },
+            "Property": "Monthly Revenue"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

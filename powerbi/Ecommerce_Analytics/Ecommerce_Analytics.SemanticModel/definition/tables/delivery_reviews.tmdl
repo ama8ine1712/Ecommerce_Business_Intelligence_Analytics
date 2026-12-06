@@ -1,0 +1,39 @@
+table delivery_reviews
+	lineageTag: bbe086b2-1e4a-4fb0-92f5-9a582fd4e3cb
+
+	measure 'Delivery Days by Review' = AVERAGE(delivery_reviews[delivery_days])
+		formatString: 0.0
+		lineageTag: 2bcd6d89-7d1e-4603-9e09-42a8d702b4bb
+
+	column order_id
+		dataType: string
+		lineageTag: 0cc08b77-ef92-4918-8f30-3eda84b6368b
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column delivery_days
+		dataType: double
+		lineageTag: 34f2d0de-8e48-4c0c-98cc-dea56471c7d1
+		summarizeBy: none
+		sourceColumn: delivery_days
+
+	column review_score
+		dataType: int64
+		lineageTag: af530c82-3b11-4271-b64d-96bdc80ba0cc
+		summarizeBy: none
+		sourceColumn: review_score
+
+	partition delivery_reviews = m
+		mode: import
+		source = ```
+				    let
+				        Orders = orders_clean,
+				        Reviews = order_reviews_clean,
+				        Joined = Table.NestedJoin(Orders, {"order_id"}, Reviews, {"order_id"}, "Review", JoinKind.Inner),
+				        Expanded = Table.ExpandTableColumn(Joined, "Review", {"review_score"}, {"review_score"}),
+				        Eligible = Table.SelectRows(Expanded, each [order_status] = "delivered" and [order_delivered_customer_date] <> null and [order_estimated_delivery_date] <> null),
+				        Selected = Table.SelectColumns(Eligible, {"order_id", "delivery_days", "review_score"})
+				    in
+				        Selected
+				```
+

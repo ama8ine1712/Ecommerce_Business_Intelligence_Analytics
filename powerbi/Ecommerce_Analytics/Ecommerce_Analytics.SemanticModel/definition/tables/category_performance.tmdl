@@ -1,0 +1,42 @@
+table category_performance
+	lineageTag: 2e5f8a7f-c5a1-4319-aaaf-96a930ff42f0
+
+	measure 'Category Revenue' = SUM(category_performance[product_revenue])
+		formatString: "$"#,0.00
+		lineageTag: b73eb49d-6784-4a1e-be52-0db2d13b0a89
+
+	measure 'Category Item Lines' = SUM(category_performance[units])
+		formatString: #,0
+		lineageTag: 1b1ff5ea-e48d-4ba8-9d11-760702339929
+
+	column product_category
+		dataType: string
+		lineageTag: 45b0f139-19c1-41b5-b508-48cb3cb943d0
+		summarizeBy: none
+		sourceColumn: product_category
+
+	column product_revenue
+		dataType: decimal
+		lineageTag: 83ae4b95-6df0-4a2f-b816-1408c4488a04
+		summarizeBy: none
+		sourceColumn: product_revenue
+
+	column units
+		dataType: int64
+		lineageTag: a689b925-d776-498c-91d2-fba82a1683d8
+		summarizeBy: none
+		sourceColumn: units
+
+	partition category_performance = m
+		mode: import
+		source = ```
+				    let
+				        Source = Csv.Document(File.Contents(DataFolder & "\category_performance.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				        Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				        Typed = Table.TransformColumnTypes(Headers, {{"product_category", type text},
+				                {"product_revenue", Currency.Type},
+				                {"units", Int64.Type}}, "en-US")
+				    in
+				        Typed
+				```
+

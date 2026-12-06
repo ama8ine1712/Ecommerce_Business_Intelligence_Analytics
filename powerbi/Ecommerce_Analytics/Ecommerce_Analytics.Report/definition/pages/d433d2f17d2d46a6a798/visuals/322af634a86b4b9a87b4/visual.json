@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "322af634a86b4b9a87b4",
+  "position": {
+    "x": 28,
+    "y": 190,
+    "z": 4000,
+    "height": 490,
+    "width": 390,
+    "tabOrder": 1928
+  },
+  "visual": {
+    "visualType": "donutChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "customer_frequency"
+                    }
+                  },
+                  "Property": "customer_type"
+                }
+              },
+              "queryRef": "customer_frequency.customer_type",
+              "nativeQueryRef": "customer_type",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "customer_frequency"
+                    }
+                  },
+                  "Property": "Customer Count"
+                }
+              },
+              "queryRef": "customer_frequency.Customer Count",
+              "nativeQueryRef": "Customer Count"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

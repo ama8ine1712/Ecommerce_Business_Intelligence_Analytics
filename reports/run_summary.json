@@ -1,0 +1,7 @@
+{
+  "orders": 5000,
+  "customers": 1442,
+  "product_revenue": 351670.9,
+  "average_order_value_all_statuses": 70.33,
+  "repeat_customer_pct": 86.75
+}

@@ -1,0 +1,60 @@
+table order_items_clean
+	lineageTag: 41547e4e-a45b-41ba-9541-66b1f905ebad
+
+	measure 'Product Revenue' = SUM(order_items_clean[price])
+		formatString: "$"#,0.00
+		lineageTag: 0fdabb86-f925-44d7-a303-c5b43044a28a
+
+	measure 'Freight Value' = SUM(order_items_clean[freight_value])
+		formatString: "$"#,0.00
+		lineageTag: fa1d9935-6ed5-4721-9026-dfd86fc5caeb
+
+	measure 'Item Lines' = COUNTROWS(order_items_clean)
+		formatString: #,0
+		lineageTag: f31831cf-36c8-496c-9151-3990f65fa1e6
+
+	column order_id
+		dataType: string
+		lineageTag: 977af237-c853-4a02-b99b-e523a2d8ad25
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column product_category
+		dataType: string
+		lineageTag: c1b356d1-92aa-407f-8503-fb26d83939e6
+		summarizeBy: none
+		sourceColumn: product_category
+
+	column price
+		dataType: decimal
+		lineageTag: 5d03d0dc-9221-4da7-b35e-15967587cf43
+		summarizeBy: none
+		sourceColumn: price
+
+	column freight_value
+		dataType: decimal
+		lineageTag: 7573b3a5-b4ff-47af-92ee-0c446fe19bf3
+		summarizeBy: none
+		sourceColumn: freight_value
+
+	column seller_id
+		dataType: int64
+		lineageTag: 20f02e5d-9bca-47e1-ad24-6fe47903d3c6
+		summarizeBy: none
+		sourceColumn: seller_id
+
+	partition order_items_clean = m
+		mode: import
+		source = ```
+				    let
+				        Source = Csv.Document(File.Contents(DataFolder & "\order_items_clean.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				        Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				        Typed = Table.TransformColumnTypes(Headers, {{"order_id", type text},
+				                {"product_category", type text},
+				                {"price", Currency.Type},
+				                {"freight_value", Currency.Type},
+				                {"seller_id", Int64.Type}}, "en-US")
+				    in
+				        Typed
+				```
+
